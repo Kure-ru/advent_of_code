@@ -1,6 +1,5 @@
 import math
 
-
 def parse_input(file_path):
     with open(file_path) as file:
         buttons = file.read().split()
