@@ -49,12 +49,12 @@ def main():
 
     # PART 1
     # chars = create_seed(SEED, 1)
-    # print(chars[START - 1 : START - 1 + LENGTH])   # old way
+    # print(chars[START - 1 : START - 1 + LENGTH])
 
     password = ""
     for position in range(START - 1, START - 1 + LENGTH):
         password += char_at(position)
-    print(password)                           # new way
+    print(password)
 
 if __name__ == "__main__":
     main()
