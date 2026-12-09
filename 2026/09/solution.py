@@ -10,27 +10,19 @@ def parse_input(file_path):
         lines = file.read().splitlines()
     return [list(line) for line in lines]
 
-
 def is_bound(grid, r, c):
     return 0 <= r < len(grid) and 0 <= c < len(grid[0])
 
-def classify(direction, row, col, grid):
-    if not is_bound(grid, row, col):
-        return 'forbidden'
-    piece = grid[row][col]
-    if piece == '.':
-        return None
-    if piece != '#' and OPPOSITE[direction] in TILES[piece]:
-        return 'forced'
-    return 'forbidden'
-
 def sides_around(row, col, grid):
     forced, forbidden = set(), set()
-    for direction, (offset_r, offset_c) in DIRECTIONS.items():
-        kind = classify(direction, row + offset_r, col + offset_c, grid)
-        if kind == 'forced':
+    for direction, (dr, dc) in DIRECTIONS.items():
+        r, c = row + dr, col + dc
+        piece = grid[r][c] if is_bound(grid, r, c) else '#'
+        if piece == '.':
+            continue
+        if piece in TILES and OPPOSITE[direction] in TILES[piece]:
             forced.add(direction)
-        elif kind == 'forbidden':
+        else:
             forbidden.add(direction)
     return forced, forbidden
 
@@ -106,16 +98,14 @@ def narrow(grid, row, col, total):
     forced, _ = sides_around(row, col, grid)
     if not forced:
         return False
-    options = find_neighbors(row, col, grid)
-    viable = [tile for tile in options if survives(grid, row, col, tile, total)]
-    if not viable:
-        raise ValueError('contradiction')
-    if len(viable) > 1:
+
+    viable = [tile for tile in find_neighbors(row, col, grid) if survives(grid, row, col, tile, total)]
+    if len(viable) != 1:
         return False
+
     trail = []
     place(grid, row, col, viable[0], trail)
-    if not propagate(grid, dot_neighbours(grid, row, col), trail):
-        raise ValueError('contradiction')
+    propagate(grid, dot_neighbours(grid, row, col), trail)
     return True
 
 
@@ -164,19 +154,11 @@ def print_grid(grid):
 def main(file_path='./input.txt'):
     grid = parse_input(file_path)
     total = count_tiles(grid)
-
-    if not propagate(grid, find_dots(grid), []):
-        print("contradiction in the input")
-        return
+    propagate(grid, find_dots(grid), [])
     narrow_all(grid, total)
-    print("dots left after narrowing:", len(find_dots(grid)))
+    left = len(find_dots(grid))
 
-    if find_dots(grid) and not solve(grid, total):
-        print("no solution")
-        return
-    if len(grid) <= 30:
-        print_grid(grid)
-    print(count_traces(grid), "microseconds")
+    print(count_traces(grid), "microseconds" if not left else f"(unfinished: {left} dots left)")
 
 
 if __name__ == "__main__":
